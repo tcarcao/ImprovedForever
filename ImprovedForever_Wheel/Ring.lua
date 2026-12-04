@@ -1166,10 +1166,17 @@ local function StickPick(entries)
     return best
 end
 
+-- The wheel's own tooltip, never the game's GameTooltip: the wheel drives it in combat, and
+-- SetOwner / SetUnit / SetSpellByID from addon code taint GameTooltip's fields; the game's
+-- gamepad interact code reads them later and gets SetPreferredGamepadInteractTarget forbidden.
+local tooltip = CreateFrame("GameTooltip", "ImprovedForeverWheelTooltip", UIParent, "GameTooltipTemplate")
+tooltip:SetFrameStrata("TOOLTIP")
+IF.WheelTooltip = tooltip
+
 -- The picked entry's tooltip, mid-left of the wheel (spells and items; a
 -- macro or an emote has none)
 local function ShowTooltip(entry)
-    local tip = GameTooltip
+    local tip = tooltip
     local unit = entry and entry.unit
     if unit and not (UnitExists and UnitExists(unit)) then unit = nil end
     if not (entry and (unit or entry.spellID or entry.type == "item" or entry.tip or entry.reagents)) then
@@ -1291,7 +1298,7 @@ ring:HookScript("OnHide", function()
     -- frame later, only if it's still ours, so it doesn't stay on screen until the mouse moves)
     if C_Timer and C_Timer.After then
         C_Timer.After(0, function()
-            if not ring:IsShown() and GameTooltip:GetOwner() == ring then GameTooltip:Hide() end
+            if not ring:IsShown() and tooltip:GetOwner() == ring then tooltip:Hide() end
         end)
     end
 end)

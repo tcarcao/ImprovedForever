@@ -65,7 +65,7 @@ local function Build()
     panel:SetScript("OnHide", function(self)
         if not IF.InCombat() then ClearOverrideBindings(self) end
         current = nil
-        if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+        if IF.WheelTooltip:GetOwner() == self then IF.WheelTooltip:Hide() end
     end)
     -- Closed when a game window takes the pad (the bags...): its own buttons
     panel:SetScript("OnUpdate", function()
@@ -99,7 +99,7 @@ function P.Open(action)
 
     -- Its tooltip on the right, as the game's
     local kind, value = action:match("^(%a+):(.+)$")
-    local tip = GameTooltip
+    local tip = IF.WheelTooltip
     if kind == "item" or kind == "spell" then
         tip:SetOwner(panel, "ANCHOR_NONE")
         tip:ClearAllPoints()
